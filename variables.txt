@@ -1,0 +1,102 @@
+PHASE ONE – VARIABLE NAMING AND DATA TYPES
+===========================================
+
+Example variable documentation for a simple user account system.
+
+Naming convention
+-----------------
+- Use clear, descriptive names.
+- Use camelCase (the first word starts lowercase; each following word starts
+  with an uppercase letter).
+- Avoid spaces and unclear abbreviations.
+- Choose a data type that matches how the value will be used.
+
+1. LOGIN VARIABLES
+------------------
+
+String username;
+// String because a username can contain letters, numbers and other allowed
+// characters. It is an identifier, not a value used in arithmetic.
+
+String password;
+// String because a password may contain letters, numbers and symbols.
+// It must not be stored as an integer or other numeric type.
+
+String phoneNumber;
+// String because a phone number is an identifier, not a quantity for
+// calculations. It may begin with zero or include a country code such as
+// +254, so a numeric type could remove important characters or leading zeros.
+
+int loginAttempts;
+// Integer because the number of login attempts is a whole number.
+
+boolean isLoggedIn;
+// Boolean because login status has only two possible values: true or false.
+
+
+2. USER REGISTRATION VARIABLES
+------------------------------
+
+String firstName;
+// String because a person's name contains letters and may include spaces
+// or hyphens.
+
+String lastName;
+// String because a surname is text and may include letters or punctuation.
+
+String emailAddress;
+// String because an email address contains text and symbols such as @ and .
+
+String dateOfBirth;
+// String is used here for a simple example because dates are not ordinary
+// numbers. A real application should preferably use a Date/LocalDate type
+// to validate and work with dates.
+
+
+3. USER PROFILE VARIABLES
+-------------------------
+
+String homeAddress;
+// String because an address is text and may contain house numbers, street
+// names and other characters.
+
+String profilePictureUrl;
+// String because a URL is text containing letters, numbers and symbols.
+
+
+4. SYSTEM OPERATION VARIABLES
+-----------------------------
+
+boolean accountIsActive;
+// Boolean because an account is either active or inactive.
+
+int userId;
+// Integer because this example assumes the system assigns a whole-number
+// identifier. If IDs can contain letters or leading zeros, use String.
+
+int totalUsers;
+// Integer because it stores a count of users, which is a whole number.
+
+double accountBalance;
+// Double because an account balance may contain decimal values. In a
+// real financial application, use a suitable decimal/money type to avoid
+// floating-point rounding errors.
+
+
+5. QUICK DATA TYPE GUIDE
+------------------------
+
+String   - Text, identifiers, phone numbers, email addresses and passwords.
+int      - Whole numbers used for counts or arithmetic.
+double   - Numbers that may contain decimal places.
+boolean  - True/false values.
+Date     - A dedicated date type where the programming language provides one.
+
+IMPORTANT NOTES
+---------------
+- Never choose a numeric type just because a value contains digits.
+  Phone numbers, registration numbers and postal codes are usually Strings.
+- Passwords should be securely hashed in a real system; do not store plain
+  text passwords.
+- The exact types and naming style should match the programming language
+  and the requirements of the group's project.
