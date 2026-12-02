@@ -1,102 +1,133 @@
 PHASE ONE – VARIABLE NAMING AND DATA TYPES
 ===========================================
 
-Example variable documentation for a simple user account system.
+For our project , we had planned to incorporate the followwing data variables and data types to be used when coming up with the project itself.
 
-Naming convention
------------------
-- Use clear, descriptive names.
-- Use camelCase (the first word starts lowercase; each following word starts
-  with an uppercase letter).
-- Avoid spaces and unclear abbreviations.
-- Choose a data type that matches how the value will be used.
-
-1. LOGIN VARIABLES
-------------------
+1. STAFF AND CLIENT LOGIN VARIABLES.
 
 String username;
-// String because a username can contain letters, numbers and other allowed
-// characters. It is an identifier, not a value used in arithmetic.
+// String because a staff or client username can contain letters, numbers, and
+// allowed characters. It is an identifier, not used in arithmetic.
 
 String password;
-// String because a password may contain letters, numbers and symbols.
-// It must not be stored as an integer or other numeric type.
+// String because a password contains letters, numbers, and symbols.
+// (Should be securely hashed in production rather than stored in plain text.)
 
-String phoneNumber;
-// String because a phone number is an identifier, not a quantity for
-// calculations. It may begin with zero or include a country code such as
-// +254, so a numeric type could remove important characters or leading zeros.
+String staffBadgeNumber;
+// String because badge numbers (e.g., "PKG-0042") contain letters, hyphens,
+// or leading zeros that a numeric type would strip.
 
-int loginAttempts;
-// Integer because the number of login attempts is a whole number.
+int failedLoginAttempts;
+// Integer because the number of unsuccessful login attempts is a whole number.
 
-boolean isLoggedIn;
-// Boolean because login status has only two possible values: true or false.
+boolean isAuthenticated;
+// Boolean because login status has only two states: true or false.
 
+2. CLIENT & SUPPLIER REGISTRATION VARIABLES
 
-2. USER REGISTRATION VARIABLES
-------------------------------
+String companyName;
+// String because a client or supplier business name contains letters, spaces,
+// and punctuation (e.g., "Savanna Fresh Foods Ltd.").
 
-String firstName;
-// String because a person's name contains letters and may include spaces
-// or hyphens.
+String contactPersonName;
+// String because a representative's full name consists of text characters.
 
-String lastName;
-// String because a surname is text and may include letters or punctuation.
+String businessPhoneNumber;
+// String because phone numbers include leading zeros or country codes
+// (e.g., "+254712345678") and are not used for math calculations.
 
-String emailAddress;
+String businessEmail;
 // String because an email address contains text and symbols such as @ and .
 
-String dateOfBirth;
-// String is used here for a simple example because dates are not ordinary
-// numbers. A real application should preferably use a Date/LocalDate type
-// to validate and work with dates.
+String kraPin;
+// String because a tax registration PIN (e.g., "P051234567X") combines
+// letters and digits.
+
+String deliveryAddress;
+// String because physical warehouse or shop addresses contain building names,
+// plot numbers, and street names.
 
 
-3. USER PROFILE VARIABLES
--------------------------
+3. PACKAGING PRODUCT & INVENTORY VARIABLES
 
-String homeAddress;
-// String because an address is text and may contain house numbers, street
-// names and other characters.
+String productSku;
+// String because a Stock Keeping Unit (e.g., "BOX-CORR-50X40") is an
+// alphanumeric code identifying a specific box, pouch, or bottle.
 
-String profilePictureUrl;
-// String because a URL is text containing letters, numbers and symbols.
+String packagingType;
+// String because the category name (e.g., "Corrugated Carton", "HDPE Bottle",
+// "Kraft Paper Bag") is descriptive text.
+
+String materialGrade;
+// String because material specifications (e.g., "3-Ply Flute B", "Food-Grade PET")
+// contain mixed letters, numbers, and symbols.
+
+double lengthCm;
+// Double because packaging dimensions can include decimal measurements
+// (e.g., 25.5 cm).
+
+double widthCm;
+// Double because width measurements may contain decimal places.
+
+double heightCm;
+// Double because height measurements may contain decimal places.
+
+double unitPrice;
+// Double because the price per packaging unit can include cents/decimals.
+// (In a production financial module, use BigDecimal/Decimal to prevent rounding errors.)
+
+int stockQuantity;
+// Integer because physical inventory in the warehouse is counted in whole units.
+
+int reorderLevel;
+// Integer because the minimum stock threshold before restocking is a whole number.
+
+boolean isEcoFriendly;
+// Boolean because a packaging item is either biodegradable/recyclable (true) or not (false).
+
+4. CUSTOMER ORDER & BILLING VARIABLES.
+String orderNumber;
+// String because order references (e.g., "ORD-2026-0891") include prefixes
+// and leading zeros.
+
+int orderQuantity;
+// Integer because clients order packaging in whole-unit quantities (e.g., 5000 boxes).
+
+double discountRate;
+// Double because bulk order discounts are represented as decimal percentages
+// (e.g., 0.15 for 15%).
+
+double vatAmount;
+// Double because calculated tax values include decimal places.
+
+double totalOrderCost;
+// Double because the final invoice amount includes decimals.
+
+boolean isCustomPrinted;
+// Boolean because an order either requires custom branding/logo printing (true)
+// or is plain/unbranded (false).
+
+String orderDate;
+// String is used for basic examples; use a dedicated Date/LocalDate type in
+// real applications to validate dates and calculate lead times.
 
 
-4. SYSTEM OPERATION VARIABLES
------------------------------
+5. PRODUCTION, QUALITY CONTROL & DISPATCH VARIABLES
 
-boolean accountIsActive;
-// Boolean because an account is either active or inactive.
+String batchNumber;
+// String because production run identifiers (e.g., "BATCH-DEC-04A") mix
+// text and digits.
 
-int userId;
-// Integer because this example assumes the system assigns a whole-number
-// identifier. If IDs can contain letters or leading zeros, use String.
+int defectiveUnits;
+// Integer because rejected items during quality inspection are counted in whole numbers.
 
-int totalUsers;
-// Integer because it stores a count of users, which is a whole number.
+boolean passedQualityCheck;
+// Boolean because a production batch either passes inspection (true) or fails (false).
 
-double accountBalance;
-// Double because an account balance may contain decimal values. In a
-// real financial application, use a suitable decimal/money type to avoid
-// floating-point rounding errors.
+String vehicleRegistration;
+// String because delivery truck plates (e.g., "KDA 456B") contain letters,
+// spaces, and numbers.
 
-
-5. QUICK DATA TYPE GUIDE
-------------------------
-
-String   - Text, identifiers, phone numbers, email addresses and passwords.
-int      - Whole numbers used for counts or arithmetic.
-double   - Numbers that may contain decimal places.
-boolean  - True/false values.
-Date     - A dedicated date type where the programming language provides one.
-
-IMPORTANT NOTES
----------------
-- Never choose a numeric type just because a value contains digits.
-  Phone numbers, registration numbers and postal codes are usually Strings.
-- Passwords should be securely hashed in a real system; do not store plain
-  text passwords.
-- The exact types and naming style should match the programming language
-  and the requirements of the group's project.
+String dispatchStatus;
+// String because delivery progress is stored as descriptive text
+// (e.g., "Pending", "In Transit", "Delivered").
