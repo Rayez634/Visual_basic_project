@@ -1,0 +1,288 @@
+==============================================================
+REMEDIAL PACKAGING AND SUPPLY SYSTEM
+CONTROL STRUCTURE DECLARATIONS  (version 1)
+==============================================================
+Companion file to variables.txt. No program code: each structure
+is declared by its type, the variables it uses, its condition(s)
+and what happens on each branch.
+
+
+INDEX
+  Part A  Access and menu         CS1  CS2  CS3
+  Part B  Order entry             CS4  CS5  CS6
+  Part C  Pricing                 CS7  CS8
+  Part D  Multi-item orders       CS9
+  Part E  Payment and stock       CS10 CS11 CS12
+  Part F  Restocking              CS13
+  Part G  Optional modules        CS14 CS15
+
+
+==============================================================
+PART A: ACCESS AND MENU
+==============================================================
+
+CS1  LOGIN LOOP  (WHILE)
+  Variables : username, password, storedPassword, storedRole,
+              userRole, loginAttempts, isLoggedIn,
+              MAX_LOGIN_ATTEMPTS
+  Declaration:
+    WHILE isLoggedIn is false AND loginAttempts < MAX_LOGIN_ATTEMPTS
+        read username and password
+        IF username exists AND password = storedPassword
+            set isLoggedIn to true
+            set userRole to storedRole
+        ELSE
+            add 1 to loginAttempts
+            show "Invalid login"
+        END IF
+    END WHILE
+    IF isLoggedIn is false
+        show "Account locked" and stop the system
+    END IF
+
+CS2  MAIN MENU  (WHILE + SWITCH)
+  Variables : keepRunning, menuChoice, userRole
+  Declaration:
+    WHILE keepRunning is true
+        show menu: 1 New order, 2 View stock,
+                   3 Restock (manager only), 4 Exit
+        read menuChoice
+        SWITCH menuChoice
+            CASE 1 : run the order process (Part B to Part E)
+            CASE 2 : show stockCarton, stockBottle, stockBag
+            CASE 3 : run CS3 then CS13
+            CASE 4 : set keepRunning to false
+            DEFAULT: show "Invalid option"
+        END SWITCH
+    END WHILE
+
+CS3  ROLE CHECK  (IF / ELSE)
+  Variables : userRole
+  Declaration:
+    IF userRole = "manager"
+        allow restocking
+    ELSE
+        show "Manager access only" and return to menu
+    END IF
+
+
+==============================================================
+PART B: ORDER ENTRY
+==============================================================
+
+CS4  QUANTITY VALIDATION  (WHILE)
+  Variables : quantity, inputIsValid
+  Declaration:
+    set inputIsValid to false
+    WHILE inputIsValid is false
+        read quantity
+        IF quantity > 0
+            set inputIsValid to true
+        ELSE
+            show "Quantity must be greater than 0"
+        END IF
+    END WHILE
+
+CS5  PRODUCT SELECTION  (SWITCH)
+  Variables : productType, unitPrice, stockLevel,
+              PRICE_CARTON, PRICE_BOTTLE, PRICE_BAG,
+              stockCarton, stockBottle, stockBag
+  Declaration:
+    SWITCH productType
+        CASE "carton": unitPrice = PRICE_CARTON
+                       stockLevel = stockCarton
+        CASE "bottle": unitPrice = PRICE_BOTTLE
+                       stockLevel = stockBottle
+        CASE "bag"   : unitPrice = PRICE_BAG
+                       stockLevel = stockBag
+        DEFAULT      : show "Unknown product" and ask again
+    END SWITCH
+
+CS6  STOCK CHECK  (IF / ELSE)
+  Variables : quantity, stockLevel, orderStatus
+  Declaration:
+    IF quantity <= stockLevel
+        set orderStatus to "approved"
+    ELSE
+        set orderStatus to "rejected"
+        show "Only " + stockLevel + " units available"
+        offer: order available quantity, or choose another product
+    END IF
+
+
+==============================================================
+PART C: PRICING  (runs only if orderStatus = "approved")
+==============================================================
+
+CS7  DISCOUNT TIERS  (IF / ELSE IF / ELSE)
+  Variables : quantity, discountRate, TIER1_LIMIT, TIER2_LIMIT,
+              TIER1_DISCOUNT, TIER2_DISCOUNT, TIER3_DISCOUNT
+  Declaration:
+    IF quantity <= TIER1_LIMIT
+        discountRate = TIER1_DISCOUNT
+    ELSE IF quantity <= TIER2_LIMIT
+        discountRate = TIER2_DISCOUNT
+    ELSE
+        discountRate = TIER3_DISCOUNT
+    END IF
+
+CS8  PRICE CALCULATION  (SEQUENCE)
+  Variables : quantity, unitPrice, discountRate, VAT_RATE,
+              subtotal, discountAmount, amountAfterDiscount,
+              vatAmount, totalCost
+  Declaration, in this order:
+    1. subtotal            = quantity x unitPrice
+    2. discountAmount      = subtotal x discountRate / 100
+    3. amountAfterDiscount = subtotal - discountAmount
+    4. vatAmount           = amountAfterDiscount x VAT_RATE / 100
+    5. totalCost           = amountAfterDiscount + vatAmount
+
+
+==============================================================
+PART D: MULTI-ITEM ORDERS
+==============================================================
+
+CS9  ORDER LINES  (FOR)
+  Variables : itemCount, itemIndex, orderTotal, lineTotal
+  Declaration:
+    set orderTotal to 0
+    FOR itemIndex from 1 to itemCount
+        run CS5 (product), CS4 (quantity), CS6 (stock check)
+        IF orderStatus = "approved"
+            run CS7 and CS8
+            set lineTotal to totalCost
+            add lineTotal to orderTotal
+        END IF
+    END FOR
+    show orderTotal
+  Note: stock is reduced later (CS12), after payment is
+  confirmed, so a line cannot be double-counted.
+
+
+==============================================================
+PART E: PAYMENT AND STOCK UPDATE
+==============================================================
+
+CS10 PAYMENT METHOD  (SWITCH + WHILE)
+  Variables : paymentMethod, paymentReference, paymentConfirmed
+  Declaration:
+    SWITCH paymentMethod
+        CASE "mpesa":
+            WHILE paymentReference is empty
+                read paymentReference
+            END WHILE
+            set paymentConfirmed to true
+        CASE "bank":
+            WHILE paymentReference is empty
+                read paymentReference
+            END WHILE
+            set paymentConfirmed to true
+        CASE "cash":
+            IF cash received is confirmed by the clerk
+                set paymentConfirmed to true
+            END IF
+        DEFAULT:
+            show "Invalid payment method"
+    END SWITCH
+
+CS11 ORDER COMPLETION  (IF / ELSE)
+  Variables : paymentConfirmed, orderStatus
+  Declaration:
+    IF paymentConfirmed is true AND orderStatus = "approved"
+        run CS12 (reduce stock) and print receipt summary
+    ELSE
+        set orderStatus to "pending"
+        show "Awaiting payment"
+    END IF
+
+CS12 STOCK UPDATE AND LOW-STOCK ALERT  (SWITCH + IF)
+  Variables : productType, quantity, stockCarton, stockBottle,
+              stockBag, stockLevel, REORDER_LEVEL, needsReorder
+  Declaration:
+    SWITCH productType
+        CASE "carton": stockCarton = stockCarton - quantity
+                       stockLevel  = stockCarton
+        CASE "bottle": stockBottle = stockBottle - quantity
+                       stockLevel  = stockBottle
+        CASE "bag"   : stockBag    = stockBag - quantity
+                       stockLevel  = stockBag
+    END SWITCH
+    IF stockLevel <= REORDER_LEVEL
+        set needsReorder to true
+        show "Reorder needed: " + productType
+    ELSE
+        set needsReorder to false
+    END IF
+
+
+==============================================================
+PART F: RESTOCKING  (manager only)
+==============================================================
+
+CS13 RESTOCK  (WHILE + SWITCH + IF)
+  Variables : restockQuantity, productType, stockCarton,
+              stockBottle, stockBag, stockLevel,
+              REORDER_LEVEL, needsReorder, inputIsValid
+  Declaration:
+    set inputIsValid to false
+    WHILE inputIsValid is false
+        read restockQuantity
+        IF restockQuantity > 0
+            set inputIsValid to true
+        ELSE
+            show "Enter a quantity greater than 0"
+        END IF
+    END WHILE
+    SWITCH productType
+        CASE "carton": add restockQuantity to stockCarton
+        CASE "bottle": add restockQuantity to stockBottle
+        CASE "bag"   : add restockQuantity to stockBag
+    END SWITCH
+    IF the new stockLevel > REORDER_LEVEL
+        set needsReorder to false
+    END IF
+  (If CS14 is kept: restocking is allowed only when
+   batchPassed is true.)
+
+
+==============================================================
+PART G: OPTIONAL MODULES (delete if not kept)
+==============================================================
+
+CS14 QUALITY CHECK  (IF / ELSE)
+  Variables : sampleSize, defectCount, defectRate,
+              MAX_DEFECT_RATE, batchPassed
+  Declaration:
+    IF sampleSize > 0
+        defectRate = defectCount / sampleSize x 100
+        IF defectRate <= MAX_DEFECT_RATE
+            set batchPassed to true
+        ELSE
+            set batchPassed to false
+            show "Batch rejected"
+        END IF
+    ELSE
+        show "Sample size must be greater than 0"
+    END IF
+
+CS15 DISPATCH STATUS  (SWITCH)
+  Variables : dispatchStatus
+  Declaration:
+    SWITCH dispatchStatus
+        CASE "pending"   : show "Order ready for dispatch"
+        CASE "dispatched": show "Order on the way"
+        CASE "delivered" : show "Order completed"
+        DEFAULT          : show "Unknown status"
+    END SWITCH
+
+
+==============================================================
+TRACEABILITY: STRUCTURE TYPE COUNT
+==============================================================
+WHILE   : CS1, CS2, CS4, CS10, CS13
+FOR     : CS9
+IF/ELSE : CS3, CS6, CS11, CS14, and nested checks
+ELSE IF : CS7
+SWITCH  : CS2, CS5, CS10, CS12, CS13, CS15
+SEQUENCE: CS8
+==============================================================

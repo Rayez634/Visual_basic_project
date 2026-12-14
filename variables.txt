@@ -1,133 +1,114 @@
-PHASE ONE – VARIABLE NAMING AND DATA TYPES
-===========================================
-
-For our project , we had planned to incorporate the followwing data variables and data types to be used when coming up with the project itself.
-
-1. STAFF AND CLIENT LOGIN VARIABLES.
-
-String username;
-// String because a staff or client username can contain letters, numbers, and
-// allowed characters. It is an identifier, not used in arithmetic.
-
-String password;
-// String because a password contains letters, numbers, and symbols.
-// (Should be securely hashed in production rather than stored in plain text.)
-
-String staffBadgeNumber;
-// String because badge numbers (e.g., "PKG-0042") contain letters, hyphens,
-// or leading zeros that a numeric type would strip.
-
-int failedLoginAttempts;
-// Integer because the number of unsuccessful login attempts is a whole number.
-
-boolean isAuthenticated;
-// Boolean because login status has only two states: true or false.
-
-2. CLIENT & SUPPLIER REGISTRATION VARIABLES
-
-String companyName;
-// String because a client or supplier business name contains letters, spaces,
-// and punctuation (e.g., "Savanna Fresh Foods Ltd.").
-
-String contactPersonName;
-// String because a representative's full name consists of text characters.
-
-String businessPhoneNumber;
-// String because phone numbers include leading zeros or country codes
-// (e.g., "+254712345678") and are not used for math calculations.
-
-String businessEmail;
-// String because an email address contains text and symbols such as @ and .
-
-String kraPin;
-// String because a tax registration PIN (e.g., "P051234567X") combines
-// letters and digits.
-
-String deliveryAddress;
-// String because physical warehouse or shop addresses contain building names,
-// plot numbers, and street names.
+==============================================================
+REMEDIAL PACKAGING AND SUPPLY SYSTEM
+VARIABLES AND CONSTANTS DECLARATION  (version 2)
+==============================================================
+--------------------------------------------------------------
+SECTION 0: CONSTANTS (fixed values, never change while running)
+--------------------------------------------------------------
+VAT_RATE            | DECIMAL | Kenya standard VAT rate (%)         | 16      | CS8
+REORDER_LEVEL       | INTEGER | Stock level that triggers an alert  | 500     | CS12, CS13
+TIER1_LIMIT         | INTEGER | Upper limit of no-discount band     | 999     | CS7
+TIER2_LIMIT         | INTEGER | Upper limit of 5% discount band     | 4999    | CS7
+TIER1_DISCOUNT      | DECIMAL | Discount for small orders (%)       | 0       | CS7
+TIER2_DISCOUNT      | DECIMAL | Discount for medium orders (%)      | 5       | CS7
+TIER3_DISCOUNT      | DECIMAL | Discount for large orders (%)       | 10      | CS7
+MAX_LOGIN_ATTEMPTS  | INTEGER | Allowed failed logins               | 3       | CS1
+PRICE_CARTON        | DECIMAL | Unit price, corrugated carton (KES) | 45.00   | CS5
+PRICE_BOTTLE        | DECIMAL | Unit price, HDPE bottle (KES)       | 30.00   | CS5
+PRICE_BAG           | DECIMAL | Unit price, kraft paper bag (KES)   | 12.00   | CS5
+MAX_DEFECT_RATE     | DECIMAL | Highest acceptable defect rate (%)  | 5.0     | CS14 (optional)
 
 
-3. PACKAGING PRODUCT & INVENTORY VARIABLES
-
-String productSku;
-// String because a Stock Keeping Unit (e.g., "BOX-CORR-50X40") is an
-// alphanumeric code identifying a specific box, pouch, or bottle.
-
-String packagingType;
-// String because the category name (e.g., "Corrugated Carton", "HDPE Bottle",
-// "Kraft Paper Bag") is descriptive text.
-
-String materialGrade;
-// String because material specifications (e.g., "3-Ply Flute B", "Food-Grade PET")
-// contain mixed letters, numbers, and symbols.
-
-double lengthCm;
-// Double because packaging dimensions can include decimal measurements
-// (e.g., 25.5 cm).
-
-double widthCm;
-// Double because width measurements may contain decimal places.
-
-double heightCm;
-// Double because height measurements may contain decimal places.
-
-double unitPrice;
-// Double because the price per packaging unit can include cents/decimals.
-// (In a production financial module, use BigDecimal/Decimal to prevent rounding errors.)
-
-int stockQuantity;
-// Integer because physical inventory in the warehouse is counted in whole units.
-
-int reorderLevel;
-// Integer because the minimum stock threshold before restocking is a whole number.
-
-boolean isEcoFriendly;
-// Boolean because a packaging item is either biodegradable/recyclable (true) or not (false).
-
-4. CUSTOMER ORDER & BILLING VARIABLES.
-String orderNumber;
-// String because order references (e.g., "ORD-2026-0891") include prefixes
-// and leading zeros.
-
-int orderQuantity;
-// Integer because clients order packaging in whole-unit quantities (e.g., 5000 boxes).
-
-double discountRate;
-// Double because bulk order discounts are represented as decimal percentages
-// (e.g., 0.15 for 15%).
-
-double vatAmount;
-// Double because calculated tax values include decimal places.
-
-double totalOrderCost;
-// Double because the final invoice amount includes decimals.
-
-boolean isCustomPrinted;
-// Boolean because an order either requires custom branding/logo printing (true)
-// or is plain/unbranded (false).
-
-String orderDate;
-// String is used for basic examples; use a dedicated Date/LocalDate type in
-// real applications to validate dates and calculate lead times.
+--------------------------------------------------------------
+SECTION 1: SYSTEM CONTROL
+--------------------------------------------------------------
+keepRunning         | BOOLEAN | Main menu loop control              | true    | CS2
+menuChoice          | INTEGER | Option picked from main menu        | 1       | CS2
+inputIsValid        | BOOLEAN | Flag for validation loops           | false   | CS4, CS13
 
 
-5. PRODUCTION, QUALITY CONTROL & DISPATCH VARIABLES
+--------------------------------------------------------------
+SECTION 2: USER LOGIN AND ROLE CHECK  (Core function 1)
+--------------------------------------------------------------
+username            | TEXT    | Staff username entered              | "clerk01"  | CS1
+password            | TEXT    | Password entered                    | "****"     | CS1
+storedPassword      | TEXT    | Password on record for the user     | "****"     | CS1
+storedRole          | TEXT    | Role on record: "clerk"/"manager"   | "clerk"    | CS1
+userRole            | TEXT    | Role of the logged-in user          | "clerk"    | CS1, CS2, CS3
+loginAttempts       | INTEGER | Count of failed attempts            | 0          | CS1
+isLoggedIn          | BOOLEAN | Login result                        | false      | CS1
 
-String batchNumber;
-// String because production run identifiers (e.g., "BATCH-DEC-04A") mix
-// text and digits.
 
-int defectiveUnits;
-// Integer because rejected items during quality inspection are counted in whole numbers.
+--------------------------------------------------------------
+SECTION 3: ORDER ENTRY  (Core function 2)
+--------------------------------------------------------------
+orderNumber         | INTEGER | Unique order ID (assigned by system)| 1001       | CS11 (receipt)
+customerName        | TEXT    | Name of customer or company         | "Coastal Foods Ltd" | CS11 (receipt)
+customerCounty      | TEXT    | County of the customer              | "Mombasa"  | CS11 (receipt)
+productType         | TEXT    | "carton", "bottle" or "bag"         | "carton"   | CS5, CS12, CS13
+quantity            | INTEGER | Units ordered (must be > 0)         | 2000       | CS4, CS6, CS7, CS8, CS12
+itemCount           | INTEGER | Number of product lines in order    | 1          | CS9
+itemIndex           | INTEGER | Loop counter for order lines        | 1          | CS9
 
-boolean passedQualityCheck;
-// Boolean because a production batch either passes inspection (true) or fails (false).
 
-String vehicleRegistration;
-// String because delivery truck plates (e.g., "KDA 456B") contain letters,
-// spaces, and numbers.
+--------------------------------------------------------------
+SECTION 4: STOCK  (Core functions 3 and 6)
+--------------------------------------------------------------
+stockCarton         | INTEGER | Cartons currently in stock          | 8000       | CS2, CS5, CS12, CS13
+stockBottle         | INTEGER | Bottles currently in stock          | 6000       | CS2, CS5, CS12, CS13
+stockBag            | INTEGER | Paper bags currently in stock       | 10000      | CS2, CS5, CS12, CS13
+stockLevel          | INTEGER | Stock of the selected product       | 8000       | CS5, CS6, CS12, CS13
+restockQuantity     | INTEGER | Units added when restocking         | 3000       | CS13
+orderStatus         | TEXT    | "pending", "approved", "rejected"   | "pending"  | CS6, CS9, CS11
+needsReorder        | BOOLEAN | True when stock <= REORDER_LEVEL    | false      | CS12, CS13
 
-String dispatchStatus;
-// String because delivery progress is stored as descriptive text
-// (e.g., "Pending", "In Transit", "Delivered").
+
+--------------------------------------------------------------
+SECTION 5: PRICING  (Core function 4)
+--------------------------------------------------------------
+unitPrice           | DECIMAL | Price of selected product (KES)     | 45.00      | CS5, CS8
+discountRate        | DECIMAL | Discount applied by tier (%)        | 5          | CS7, CS8
+subtotal            | DECIMAL | quantity x unitPrice                | 90000.00   | CS8
+discountAmount      | DECIMAL | Money taken off                     | 4500.00    | CS8
+amountAfterDiscount | DECIMAL | subtotal - discountAmount           | 85500.00   | CS8
+vatAmount           | DECIMAL | VAT on the discounted amount        | 13680.00   | CS8
+totalCost           | DECIMAL | amountAfterDiscount + vatAmount     | 99180.00   | CS8, CS9
+lineTotal           | DECIMAL | Total cost of one product line      | 99180.00   | CS9
+orderTotal          | DECIMAL | Running total for the whole order   | 0.00       | CS9
+
+
+--------------------------------------------------------------
+SECTION 6: PAYMENT  (Core function 5)
+--------------------------------------------------------------
+paymentMethod       | TEXT    | "mpesa", "cash" or "bank"           | "mpesa"    | CS10
+paymentReference    | TEXT    | M-Pesa or bank transaction code     | "QXY123ABC"| CS10
+paymentConfirmed    | BOOLEAN | True once payment is verified       | false      | CS10, CS11
+
+
+--------------------------------------------------------------
+SECTION 7: OPTIONAL - QUALITY CHECK
+--------------------------------------------------------------
+batchNumber         | TEXT    | Incoming batch ID (record only)     | "B-2026-014"| CS14
+sampleSize          | INTEGER | Units inspected (must be > 0)       | 50         | CS14
+defectCount         | INTEGER | Defective units found               | 2          | CS14
+defectRate          | DECIMAL | defectCount / sampleSize x 100 (%)  | 4.0        | CS14
+batchPassed         | BOOLEAN | Pass or fail decision               | true       | CS13, CS14
+
+
+--------------------------------------------------------------
+SECTION 8: OPTIONAL - DISPATCH STATUS
+--------------------------------------------------------------
+dispatchStatus      | TEXT    | "pending", "dispatched", "delivered"| "pending"  | CS15
+
+
+==============================================================
+CHECKS BEFORE SUBMISSION
+==============================================================
+1. Every variable above has at least one CS in "USED BY".
+   batchNumber is record-only: either keep it as a label
+   shown in CS14's messages, or remove it.
+2. If you drop the optional modules, delete Sections 7 and 8,
+   MAX_DEFECT_RATE, and the batchPassed note in CS13.
+3. Replace all sample values with your own figures.
+4. Confirm the current VAT rate with KRA before submission.
+==============================================================
