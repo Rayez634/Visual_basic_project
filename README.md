@@ -45,13 +45,13 @@ Types used: TEXT, INTEGER, DECIMAL, BOOLEAN
 4. Calculated Values - worked out from other variables , never typed examples include subtotal,  discountAmount , totalCost.
 
 ## Justification by section
-Constants: keeping VAT, tiers, and prices in one place means a rate change is edited once rather than hunted through the logic. This is the main reason for declaring constants.
-System control: without keepRunning, the system handles one order and stops. menuChoice drives the choices. inputIsValid is needed for the validation loops.
-Login: supports the manager/clerk split. A clerk takes orders, but only a manager restocks. loginAttempts stops endless guessing.
-Order entry: these are the minimum facts needed to identify who ordered what. customerCounty is justified only because delivery depends on location. Remove it if you drop delivery fees.
-Stock: one stock variable per product, because each product has its own quantity. stockLevel is a working copy, so one set of rules serves all three products.
-Pricing: the calculation is split into steps so each is visible, and so the discount is shown before VAT. Kenyan VAT applies to the post-discount price. Splitting the steps also lets you explain the logic to an examiner.
-Payment: mpesaReference links the system to a real transaction. paymentConfirmed stops an unpaid order being released.
+1. Constants: keeping VAT, tiers, and prices in one place means a rate change is edited once rather than hunted through the logic. This is the main reason for declaring constants.
+2. System control: without keepRunning, the system handles one order and stops. menuChoice drives the choices. inputIsValid is needed for the validation loops.
+3. Login: supports the manager/clerk split. A clerk takes orders, but only a manager restocks. loginAttempts stops endless guessing.
+4. Order entry: these are the minimum facts needed to identify who ordered what. customerCounty is justified only because delivery depends on location. Remove it if you drop delivery fees.
+5. Stock: one stock variable per product, because each product has its own quantity. stockLevel is a working copy, so one set of rules serves all three products.
+6. Pricing: the calculation is split into steps so each is visible, and so the discount is shown before VAT. Kenyan VAT applies to the post-discount price. Splitting the steps also lets you explain the logic to an examiner.
+7. Payment: mpesaReference links the system to a real transaction. paymentConfirmed stops an unpaid order being released.
 Optional sections: each is a separate small decision (pass/fail, status) and not essential to the core.
 
 ## CHANGES FROM VERSION 1
